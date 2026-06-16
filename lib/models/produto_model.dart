@@ -1,3 +1,4 @@
+// Modelo que representa um produto cadastrado.
 class ProdutoModel {
   int? id;
   String nome;
@@ -13,7 +14,7 @@ class ProdutoModel {
     required this.categoria,
   });
 
-  // Converte um Map do banco de dados para um objeto ProdutoModel
+  // Converte um Map do banco para ProdutoModel.
   factory ProdutoModel.fromMap(Map<String, dynamic> map) {
     return ProdutoModel(
       id: map['id'],
@@ -24,7 +25,7 @@ class ProdutoModel {
     );
   }
 
-  // Converte um objeto ProdutoModel para Map, para salvar no banco
+  // Converte ProdutoModel para Map, para salvar no banco.
   Map<String, dynamic> toMap() {
     return {
       'id': id,

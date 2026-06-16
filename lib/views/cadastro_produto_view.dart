@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/produto_controller.dart';
 import '../models/produto_model.dart';
 
+// Tela usada para cadastrar novos produtos.
 class CadastroProdutoView extends StatefulWidget {
   const CadastroProdutoView({super.key});
 
@@ -11,18 +12,22 @@ class CadastroProdutoView extends StatefulWidget {
 }
 
 class _CadastroProdutoViewState extends State<CadastroProdutoView> {
+  // Chave usada para validar o formulario.
   final _formKey = GlobalKey<FormState>();
 
+  // Controllers dos campos de texto.
   final TextEditingController _nomeController = TextEditingController();
   final TextEditingController _descricaoController = TextEditingController();
   final TextEditingController _precoController = TextEditingController();
 
+  // Categoria selecionada no dropdown.
   String? _categoriaSelecionada;
 
+  // Controller responsavel por salvar produtos.
   final ProdutoController _produtoController = ProdutoController();
 
-  // FIX 1: método _salvarProduto estava faltando — o código estava solto fora de qualquer função
   Future<void> _salvarProduto() async {
+    // Valida os campos antes de salvar.
     if (_formKey.currentState!.validate()) {
       final produto = ProdutoModel(
         nome: _nomeController.text,
@@ -36,9 +41,7 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Produto cadastrado com sucesso!'),
-        ),
+        const SnackBar(content: Text('Produto cadastrado com sucesso!')),
       );
 
       _limparCampos();
@@ -46,6 +49,7 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
   }
 
   void _limparCampos() {
+    // Limpa todos os campos depois do cadastro.
     _nomeController.clear();
     _descricaoController.clear();
     _precoController.clear();
@@ -57,6 +61,7 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
 
   @override
   void dispose() {
+    // Libera os controllers ao fechar a tela.
     _nomeController.dispose();
     _descricaoController.dispose();
     _precoController.dispose();
@@ -64,6 +69,7 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
   }
 
   String? _validarCampoObrigatorio(String? valor) {
+    // Verifica se o campo foi preenchido.
     if (valor == null || valor.trim().isEmpty) {
       return 'Campo obrigatório';
     }
@@ -71,6 +77,7 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
   }
 
   String? _validarPreco(String? valor) {
+    // Verifica se o preco foi informado corretamente.
     if (valor == null || valor.trim().isEmpty) {
       return 'Informe o preço';
     }
@@ -88,14 +95,10 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
     return null;
   }
 
-  // FIX 2: @override duplicado removido
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cadastrar Produto'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Cadastrar Produto'), centerTitle: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -124,42 +127,36 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
 
               const SizedBox(height: 12),
 
-              // FIX 3: campo de preço estava declarado mas ausente no formulário
+              // Campo para informar o preco do produto.
               TextFormField(
                 controller: _precoController,
                 decoration: const InputDecoration(
                   labelText: 'Preço',
                   border: OutlineInputBorder(),
                 ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: _validarPreco,
               ),
 
               const SizedBox(height: 12),
 
+              // Lista de categorias disponiveis.
               DropdownButtonFormField<String>(
-                value: _categoriaSelecionada,
+                initialValue: _categoriaSelecionada,
                 decoration: const InputDecoration(
                   labelText: 'Categoria',
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'Lanches',
-                    child: Text('Lanches'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'Bebidas',
-                    child: Text('Bebidas'),
-                  ),
+                  DropdownMenuItem(value: 'Lanches', child: Text('Lanches')),
+                  DropdownMenuItem(value: 'Bebidas', child: Text('Bebidas')),
                   DropdownMenuItem(
                     value: 'Sobremesas',
                     child: Text('Sobremesas'),
                   ),
-                  DropdownMenuItem(
-                    value: 'Combos',
-                    child: Text('Combos'),
-                  ),
+                  DropdownMenuItem(value: 'Combos', child: Text('Combos')),
                 ],
                 onChanged: (value) {
                   setState(() {
@@ -173,9 +170,6 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
                   return null;
                 },
               ),
-
-              // FIX 4: TextFormField com _categoriaController (variável inexistente)
-              // removido — era duplicata inválida do DropdownButtonFormField acima
 
               const SizedBox(height: 20),
 

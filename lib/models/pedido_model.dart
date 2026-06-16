@@ -1,3 +1,4 @@
+// Modelo que representa um pedido finalizado.
 class PedidoModel {
   int? id;
   String data;
@@ -11,7 +12,7 @@ class PedidoModel {
     required this.status,
   });
 
-  //Converte um Map do banco de dados para um objeto PedidoModel
+  // Converte um Map do banco para PedidoModel.
   factory PedidoModel.fromMap(Map<String, dynamic> map) {
     return PedidoModel(
       id: map['id'],
@@ -20,14 +21,9 @@ class PedidoModel {
       status: map['status'],
     );
   }
-  
-  //Converte um objeto PedidoModel para Map, para salvar no banco
+
+  // Converte PedidoModel para Map, para salvar no banco.
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'data': data,
-      'total': total,
-      'status': status,
-    };
+    return {'id': id, 'data': data, 'total': total, 'status': status};
   }
 }

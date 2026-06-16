@@ -4,6 +4,7 @@ import '../controllers/pedido_controller.dart';
 import '../models/item_pedido_model.dart';
 import '../models/pedido_model.dart';
 
+// Tela que lista os pedidos ja finalizados.
 class PedidosView extends StatefulWidget {
   const PedidosView({super.key});
 
@@ -12,8 +13,10 @@ class PedidosView extends StatefulWidget {
 }
 
 class _PedidosViewState extends State<PedidosView> {
+  // Controller responsavel pelas operacoes de pedidos.
   final PedidoController _pedidoController = PedidoController();
 
+  // Lista de pedidos exibida na tela.
   List<PedidoModel> _pedidos = [];
 
   @override
@@ -23,6 +26,7 @@ class _PedidosViewState extends State<PedidosView> {
   }
 
   Future<void> _carregarPedidos() async {
+    // Busca os pedidos salvos no banco.
     final pedidos = await _pedidoController.listarPedidos();
 
     setState(() {
@@ -31,10 +35,12 @@ class _PedidosViewState extends State<PedidosView> {
   }
 
   String _formatarPreco(double valor) {
+    // Formata valores monetarios.
     return valor.toStringAsFixed(2).replaceAll('.', ',');
   }
 
   String _formatarData(String data) {
+    // Tenta converter a data salva para um formato mais legivel.
     final dateTime = DateTime.tryParse(data);
 
     if (dateTime == null) {
@@ -52,20 +58,20 @@ class _PedidosViewState extends State<PedidosView> {
   }
 
   Future<void> _excluirPedido(PedidoModel pedido) async {
+    // Remove o pedido e seus itens do banco.
     await _pedidoController.excluirPedido(pedido.id!);
 
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pedido excluído com sucesso!'),
-      ),
+      const SnackBar(content: Text('Pedido excluído com sucesso!')),
     );
 
     _carregarPedidos();
   }
 
   Future<void> _confirmarExclusao(PedidoModel pedido) async {
+    // Pede confirmacao antes de excluir o pedido.
     await showDialog(
       context: context,
       builder: (context) {
@@ -93,6 +99,7 @@ class _PedidosViewState extends State<PedidosView> {
   }
 
   Future<void> _abrirDetalhesPedido(PedidoModel pedido) async {
+    // Carrega e mostra os itens do pedido selecionado.
     final itens = await _pedidoController.listarItensDoPedido(pedido.id!);
 
     if (!mounted) return;
@@ -130,6 +137,7 @@ class _PedidosViewState extends State<PedidosView> {
   }
 
   Widget _itemDetalhePedido(ItemPedidoModel item) {
+    // Linha com os detalhes de um item do pedido.
     return ListTile(
       title: Text(item.nomeProduto),
       subtitle: Text(
@@ -141,6 +149,7 @@ class _PedidosViewState extends State<PedidosView> {
   }
 
   Widget _mensagemListaVazia() {
+    // Mensagem exibida quando nao existem pedidos.
     return const Center(
       child: Text(
         'Nenhum pedido finalizado ainda.',
@@ -150,14 +159,13 @@ class _PedidosViewState extends State<PedidosView> {
   }
 
   Widget _cardPedido(PedidoModel pedido) {
+    // Card principal de cada pedido.
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         title: Text(
           'Pedido #${pedido.id}',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
           'Data: ${_formatarData(pedido.data)}\n'

@@ -4,6 +4,7 @@ import '../controllers/carrinho_controller.dart';
 import '../controllers/produto_controller.dart';
 import '../models/produto_model.dart';
 
+// Tela que lista os produtos cadastrados.
 class MenuView extends StatefulWidget {
   const MenuView({super.key});
 
@@ -12,9 +13,11 @@ class MenuView extends StatefulWidget {
 }
 
 class _MenuViewState extends State<MenuView> {
+  // Controllers usados para produtos e carrinho.
   final ProdutoController _produtoController = ProdutoController();
   final CarrinhoController _carrinhoController = CarrinhoController.instance;
 
+  // Lista de produtos exibida na tela.
   List<ProdutoModel> _produtos = [];
 
   @override
@@ -24,6 +27,7 @@ class _MenuViewState extends State<MenuView> {
   }
 
   Future<void> _carregarProdutos() async {
+    // Busca os produtos salvos no banco.
     final produtos = await _produtoController.listarProdutos();
 
     if (!mounted) return;
@@ -33,13 +37,11 @@ class _MenuViewState extends State<MenuView> {
     });
   }
 
-  Future<void> _abrirDialogQuantidade(
-  ProdutoModel produto,
-) async {
+  Future<void> _abrirDialogQuantidade(ProdutoModel produto) async {
+    // Quantidade escolhida para adicionar ao carrinho.
+    int quantidade = 1;
 
-  int quantidade = 1;
-
-  await showDialog<int>(
+    await showDialog<int>(
       context: context,
       builder: (dialogContext) {
         final TextEditingController quantidadeController =
@@ -55,6 +57,7 @@ class _MenuViewState extends State<MenuView> {
                   IconButton(
                     onPressed: () {
                       if (quantidade > 1) {
+                        // Diminui a quantidade, sem deixar ficar menor que 1.
                         setDialogState(() {
                           quantidade--;
                         });
@@ -71,6 +74,7 @@ class _MenuViewState extends State<MenuView> {
                   ),
                   IconButton(
                     onPressed: () {
+                      // Aumenta a quantidade escolhida.
                       setDialogState(() {
                         quantidade++;
                       });
@@ -90,8 +94,9 @@ class _MenuViewState extends State<MenuView> {
             ),
             ElevatedButton(
               onPressed: () {
-                final quantidadeDigitada =
-                    int.tryParse(quantidadeController.text);
+                final quantidadeDigitada = int.tryParse(
+                  quantidadeController.text,
+                );
 
                 if (quantidadeDigitada == null || quantidadeDigitada <= 0) {
                   Navigator.of(dialogContext).pop(0);
@@ -111,41 +116,39 @@ class _MenuViewState extends State<MenuView> {
 
     if (quantidade <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Digite uma quantidade válida'),
-        ),
+        const SnackBar(content: Text('Digite uma quantidade válida')),
       );
       return;
     }
 
+    // Adiciona o produto ao carrinho com a quantidade escolhida.
     _carrinhoController.adicionarProduto(produto, quantidade);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Produto adicionado ao carrinho!'),
-      ),
+      const SnackBar(content: Text('Produto adicionado ao carrinho!')),
     );
   }
 
   String _formatarPreco(double valor) {
+    // Formata o preco no padrao brasileiro.
     return valor.toStringAsFixed(2).replaceAll('.', ',');
   }
 
   Future<void> _excluirProduto(ProdutoModel produto) async {
+    // Remove o produto do banco de dados.
     await _produtoController.excluirProduto(produto.id!);
 
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Produto excluído com sucesso!'),
-      ),
+      const SnackBar(content: Text('Produto excluído com sucesso!')),
     );
 
     _carregarProdutos();
   }
 
   Future<void> _confirmarExclusao(ProdutoModel produto) async {
+    // Pede confirmacao antes de excluir.
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -176,6 +179,7 @@ class _MenuViewState extends State<MenuView> {
   }
 
   Widget _mensagemListaVazia() {
+    // Mensagem exibida quando nao existem produtos.
     return const Center(
       child: Text(
         'Nenhum produto cadastrado ainda.',
@@ -185,6 +189,7 @@ class _MenuViewState extends State<MenuView> {
   }
 
   Widget _cardProduto(ProdutoModel produto) {
+    // Card com as informacoes e acoes do produto.
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -194,27 +199,19 @@ class _MenuViewState extends State<MenuView> {
           children: [
             Text(
               produto.nome,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Text(produto.descricao),
             const SizedBox(height: 6),
             Text(
               'Categoria: ${produto.categoria}',
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 6),
             Text(
               'R\$ ${_formatarPreco(produto.preco)}',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Row(
@@ -246,10 +243,7 @@ class _MenuViewState extends State<MenuView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Menu de Produtos'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Menu de Produtos'), centerTitle: true),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: _produtos.isEmpty

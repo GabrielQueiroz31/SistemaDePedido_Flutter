@@ -1,7 +1,9 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
+// Classe responsavel por abrir e criar o banco local.
 class DatabaseHelper {
+  // Instancia unica usada em todo o app.
   static final DatabaseHelper instance = DatabaseHelper._init();
 
   static Database? _database;
@@ -9,6 +11,7 @@ class DatabaseHelper {
   DatabaseHelper._init();
 
   Future<Database> get database async {
+    // Reutiliza o banco se ele ja estiver aberto.
     if (_database != null) {
       return _database!;
     }
@@ -18,17 +21,15 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDB(String filePath) async {
+    // Monta o caminho do arquivo do banco.
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
 
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _createDB,
-    );
+    return await openDatabase(path, version: 1, onCreate: _createDB);
   }
 
   Future<void> _createDB(Database db, int version) async {
+    // Tabela de produtos cadastrados.
     await db.execute('''
       CREATE TABLE produtos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,6 +40,7 @@ class DatabaseHelper {
       )
     ''');
 
+    // Tabela de pedidos finalizados.
     await db.execute('''
       CREATE TABLE pedidos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,6 +50,7 @@ class DatabaseHelper {
       )
     ''');
 
+    // Tabela com os itens de cada pedido.
     await db.execute('''
       CREATE TABLE itens_pedido (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,6 +67,7 @@ class DatabaseHelper {
   }
 
   Future<void> close() async {
+    // Fecha a conexao com o banco.
     final db = await instance.database;
     db.close();
   }

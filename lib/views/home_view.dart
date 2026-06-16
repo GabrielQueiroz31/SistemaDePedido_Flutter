@@ -7,6 +7,7 @@ import 'carrinho_view.dart';
 import 'pedidos_view.dart';
 import '../main.dart';
 
+// Tela inicial com atalhos para as principais funcoes do sistema.
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
@@ -17,8 +18,8 @@ class HomeView extends StatefulWidget {
 class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
-    final quantidadeItens =
-        CarrinhoController.instance.itens.length;
+    // Mostra a quantidade atual de itens no carrinho.
+    final quantidadeItens = CarrinhoController.instance.itens.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -26,21 +27,15 @@ class _HomeViewState extends State<HomeView> {
         centerTitle: true,
 
         actions: [
+          // Botao para alternar entre tema claro e escuro.
           ValueListenableBuilder(
             valueListenable: temaEscuro,
             builder: (context, darkMode, child) {
               return IconButton(
-                tooltip: darkMode
-                    ? 'Modo Claro'
-                    : 'Modo Escuro',
-                icon: Icon(
-                  darkMode
-                      ? Icons.light_mode
-                      : Icons.dark_mode,
-                ),
+                tooltip: darkMode ? 'Modo Claro' : 'Modo Escuro',
+                icon: Icon(darkMode ? Icons.light_mode : Icons.dark_mode),
                 onPressed: () {
-                  temaEscuro.value =
-                      !temaEscuro.value;
+                  temaEscuro.value = !temaEscuro.value;
                 },
               );
             },
@@ -54,7 +49,9 @@ class _HomeViewState extends State<HomeView> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -69,10 +66,7 @@ class _HomeViewState extends State<HomeView> {
             const Text(
               'Bem-vindo ao Sistema de Recebimento de Pedidos',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 8),
@@ -80,10 +74,7 @@ class _HomeViewState extends State<HomeView> {
             const Text(
               'Gerencie produtos, pedidos e carrinho de compras de forma simples.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 15, color: Colors.grey),
             ),
 
             const SizedBox(height: 20),
@@ -113,9 +104,7 @@ class _HomeViewState extends State<HomeView> {
 
                     Text(
                       '$quantidadeItens item(ns) no carrinho',
-                      style: const TextStyle(
-                        fontSize: 16,
-                      ),
+                      style: const TextStyle(fontSize: 16),
                     ),
                   ],
                 ),
@@ -124,6 +113,7 @@ class _HomeViewState extends State<HomeView> {
 
             const SizedBox(height: 20),
 
+            // Atalhos de navegacao do sistema.
             _botaoMenu(
               context: context,
               titulo: 'Cadastrar Produto',
@@ -163,6 +153,7 @@ class _HomeViewState extends State<HomeView> {
     required IconData icone,
     required Widget tela,
   }) {
+    // Cria um botao padronizado para abrir uma tela.
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -170,23 +161,17 @@ class _HomeViewState extends State<HomeView> {
         icon: Icon(icone),
         label: Text(titulo),
         style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(
-            vertical: 18,
-          ),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         onPressed: () async {
           await Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => tela,
-            ),
+            MaterialPageRoute(builder: (_) => tela),
           );
 
           if (mounted) {
+            // Atualiza o resumo ao voltar de outra tela.
             setState(() {});
           }
         },

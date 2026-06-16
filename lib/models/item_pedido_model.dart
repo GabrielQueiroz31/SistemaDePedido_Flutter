@@ -1,3 +1,4 @@
+// Modelo que representa um item dentro de um pedido.
 class ItemPedidoModel {
   int? id;
   int? pedidoId;
@@ -17,10 +18,10 @@ class ItemPedidoModel {
     required this.subtotal,
   });
 
-   // Converte um Map do banco de dados para um objeto ItemPedidoModel
+  // Converte um Map do banco para ItemPedidoModel.
   factory ItemPedidoModel.fromMap(Map<String, dynamic> map) {
     return ItemPedidoModel(
-      id:map['id'],
+      id: map['id'],
       pedidoId: map['pedido_Id'],
       produtoId: map['produto_id'],
       nomeProduto: map['nome_produto'],
@@ -30,7 +31,7 @@ class ItemPedidoModel {
     );
   }
 
-  // Converte um objeto ItemPedidoModel para Map, para salvar no banco
+  // Converte ItemPedidoModel para Map, para salvar no banco.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
