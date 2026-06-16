@@ -33,8 +33,13 @@ class _MenuViewState extends State<MenuView> {
     });
   }
 
-  Future<void> _abrirDialogQuantidade(ProdutoModel produto) async {
-    final quantidade = await showDialog<int>(
+  Future<void> _abrirDialogQuantidade(
+  ProdutoModel produto,
+) async {
+
+  int quantidade = 1;
+
+  await showDialog<int>(
       context: context,
       builder: (dialogContext) {
         final TextEditingController quantidadeController =
@@ -42,13 +47,39 @@ class _MenuViewState extends State<MenuView> {
 
         return AlertDialog(
           title: Text(produto.nome),
-          content: TextField(
-            controller: quantidadeController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Quantidade',
-              border: OutlineInputBorder(),
-            ),
+          content: StatefulBuilder(
+            builder: (context, setDialogState) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      if (quantidade > 1) {
+                        setDialogState(() {
+                          quantidade--;
+                        });
+                      }
+                    },
+                    icon: const Icon(Icons.remove),
+                  ),
+                  Text(
+                    quantidade.toString(),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      setDialogState(() {
+                        quantidade++;
+                      });
+                    },
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
+              );
+            },
           ),
           actions: [
             TextButton(
@@ -67,7 +98,7 @@ class _MenuViewState extends State<MenuView> {
                   return;
                 }
 
-                Navigator.of(dialogContext).pop(quantidadeDigitada);
+                Navigator.of(dialogContext).pop(quantidade);
               },
               child: const Text('Adicionar'),
             ),

@@ -32,6 +32,36 @@ class _CarrinhoViewState extends State<CarrinhoView> {
       return;
     }
 
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Finalizar Pedido'),
+          content: const Text(
+            'Deseja realmente finalizar o pedido?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text('Finalizar'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmar != true) {
+      return;
+    }
+
     final total = _carrinhoController.calcularTotal();
 
     final pedido = PedidoModel(

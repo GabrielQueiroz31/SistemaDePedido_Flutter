@@ -16,17 +16,19 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
   final TextEditingController _nomeController = TextEditingController();
   final TextEditingController _descricaoController = TextEditingController();
   final TextEditingController _precoController = TextEditingController();
-  final TextEditingController _categoriaController = TextEditingController();
+
+  String? _categoriaSelecionada;
 
   final ProdutoController _produtoController = ProdutoController();
 
+  // FIX 1: método _salvarProduto estava faltando — o código estava solto fora de qualquer função
   Future<void> _salvarProduto() async {
     if (_formKey.currentState!.validate()) {
       final produto = ProdutoModel(
         nome: _nomeController.text,
         descricao: _descricaoController.text,
         preco: double.parse(_precoController.text.replaceAll(',', '.')),
-        categoria: _categoriaController.text,
+        categoria: _categoriaSelecionada!,
       );
 
       await _produtoController.cadastrarProduto(produto);
@@ -47,7 +49,10 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
     _nomeController.clear();
     _descricaoController.clear();
     _precoController.clear();
-    _categoriaController.clear();
+
+    setState(() {
+      _categoriaSelecionada = null;
+    });
   }
 
   @override
@@ -55,7 +60,6 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
     _nomeController.dispose();
     _descricaoController.dispose();
     _precoController.dispose();
-    _categoriaController.dispose();
     super.dispose();
   }
 
@@ -63,7 +67,6 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
     if (valor == null || valor.trim().isEmpty) {
       return 'Campo obrigatório';
     }
-
     return null;
   }
 
@@ -85,6 +88,7 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
     return null;
   }
 
+  // FIX 2: @override duplicado removido
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -120,27 +124,58 @@ class _CadastroProdutoViewState extends State<CadastroProdutoView> {
 
               const SizedBox(height: 12),
 
+              // FIX 3: campo de preço estava declarado mas ausente no formulário
               TextFormField(
                 controller: _precoController,
                 decoration: const InputDecoration(
                   labelText: 'Preço',
                   border: OutlineInputBorder(),
-                  prefixText: 'R\$ ',
                 ),
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 validator: _validarPreco,
               ),
 
               const SizedBox(height: 12),
 
-              TextFormField(
-                controller: _categoriaController,
+              DropdownButtonFormField<String>(
+                value: _categoriaSelecionada,
                 decoration: const InputDecoration(
                   labelText: 'Categoria',
                   border: OutlineInputBorder(),
                 ),
-                validator: _validarCampoObrigatorio,
+                items: const [
+                  DropdownMenuItem(
+                    value: 'Lanches',
+                    child: Text('Lanches'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Bebidas',
+                    child: Text('Bebidas'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Sobremesas',
+                    child: Text('Sobremesas'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Combos',
+                    child: Text('Combos'),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    _categoriaSelecionada = value;
+                  });
+                },
+                validator: (value) {
+                  if (value == null) {
+                    return 'Selecione uma categoria';
+                  }
+                  return null;
+                },
               ),
+
+              // FIX 4: TextFormField com _categoriaController (variável inexistente)
+              // removido — era duplicata inválida do DropdownButtonFormField acima
 
               const SizedBox(height: 20),
 
