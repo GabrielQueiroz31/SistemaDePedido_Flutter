@@ -109,10 +109,6 @@ class _MenuViewState extends State<MenuView> {
 
     if (!mounted) return;
 
-    if (quantidade == null) {
-      return;
-    }
-
     if (quantidade <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
